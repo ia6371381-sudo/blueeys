@@ -106,7 +106,7 @@ export default function CreateVideoPage() {
                       <FormItem>
                         <FormLabel>Reference Image (Optional)</FormLabel>
                         <FormControl>
-                          <>
+                          <div>
                             {imagePreview ? (
                               <div className="relative group">
                                 <Image src={imagePreview} alt="Image preview" width={300} height={200} className="rounded-md object-cover aspect-video" />
@@ -123,7 +123,7 @@ export default function CreateVideoPage() {
                             ) : (
                               <Input type="file" accept="image/*" onChange={handleFileChange} ref={fileInputRef} className="pt-2 text-sm" />
                             )}
-                          </>
+                          </div>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
