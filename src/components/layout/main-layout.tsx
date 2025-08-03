@@ -16,7 +16,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-center min-h-screen w-full">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
             </div>
-        )
+        );
     }
 
     if (!user && pathname !== '/login') {
@@ -34,10 +34,12 @@ function AppContent({ children }: { children: React.ReactNode }) {
     }
 
     return (
+      <>
         <AppSidebar />
         <SidebarInset>
             {children}
         </SidebarInset>
+      </>
     );
 }
 
@@ -52,5 +54,5 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                 </div>
             </SidebarProvider>
         </AuthProvider>
-    )
+    );
 }

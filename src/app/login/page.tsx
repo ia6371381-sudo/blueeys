@@ -8,8 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Languages, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase/client';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -18,21 +16,24 @@ export default function LoginPage() {
     const [error, setError] = useState<string | null>(null);
     const router = useRouter();
 
-    const handleAuthAction = async (action: 'login' | 'signup') => {
+    const handleLogin = async () => {
         setIsLoading(true);
         setError(null);
-        try {
-            if (action === 'login') {
-                await signInWithEmailAndPassword(auth, email, password);
-            } else {
-                await createUserWithEmailAndPassword(auth, email, password);
-            }
-            router.push('/');
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
-            setIsLoading(false);
-        }
+        // Placeholder for login logic
+        console.log("Logging in with:", email, password);
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+        setIsLoading(false);
+        router.push('/');
+    };
+    
+    const handleSignUp = async () => {
+        setIsLoading(true);
+        setError(null);
+        // Placeholder for signup logic
+        console.log("Signing up with:", email, password);
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+        setIsLoading(false);
+        router.push('/');
     };
 
 
@@ -49,7 +50,7 @@ export default function LoginPage() {
                     <CardDescription>Global Language Exchange Network</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
+                    <div className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="email">Email Address</Label>
                             <Input 
@@ -82,7 +83,7 @@ export default function LoginPage() {
                                 type="button" 
                                 className="w-full" 
                                 disabled={isLoading || !email || !password} 
-                                onClick={() => handleAuthAction('login')}
+                                onClick={handleLogin}
                             >
                                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 Log In
@@ -92,13 +93,13 @@ export default function LoginPage() {
                                 variant="outline" 
                                 className="w-full" 
                                 disabled={isLoading || !email || !password}
-                                onClick={() => handleAuthAction('signup')}
+                                onClick={handleSignUp}
                             >
                                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 Sign Up
                             </Button>
                         </div>
-                    </form>
+                    </div>
                 </CardContent>
             </Card>
         </div>
