@@ -45,13 +45,13 @@ const prompt = ai.definePrompt({
   name: 'generatePracticePromptsPrompt',
   input: {schema: GeneratePracticePromptsInputSchema},
   output: {schema: GeneratePracticePromptsOutputSchema},
-  prompt: `You are an AI language learning assistant. Generate a list of practice prompts and exercises tailored to the user's skill level, interests, and chosen language.
+  prompt: `You are an AI language learning assistant. Your task is to generate a list of practice prompts and exercises based on the topic provided by the user.
 
-Skill Level: {{{skillLevel}}}
-Interests: {{{interests}}}
-Language: {{{language}}}
+Topic of interest: {{{interests}}}
+User's skill level: {{{skillLevel}}}
+Language to practice: {{{language}}}
 
-Generate diverse prompts and exercises that are appropriate for the skill level and relevant to the interests.
+Please generate specific and relevant prompts and exercises that are appropriate for the user's skill level and are directly related to the topic of "{{interests}}".
 
 Output ONLY in JSON format.`,
 });
