@@ -4,7 +4,8 @@ import * as React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Clapperboard, Film } from "lucide-react";
+import { Loader2, Clapperboard, Film, Image as ImageIcon, X } from "lucide-react";
+import Image from "next/image";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -13,16 +14,19 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { generateVideo } from "@/ai/flows/ai-generate-video";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 
 const formSchema = z.object({
   prompt: z.string().min(10, "Please enter a prompt of at least 10 characters."),
+  image: z.any().optional(),
 });
 
 export default function CreateVideoPage() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [videoUri, setVideoUri] = React.useState<string | null>(null);
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const { toast } = useToast();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -31,11 +35,41 @@ export default function CreateVideoPage() {
     },
   });
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+        form.setValue("image", file);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setImagePreview(null);
+    form.setValue("image", null);
+    if(fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setVideoUri(null);
+    
+    let imageDataUri: string | undefined = undefined;
+    if (values.image) {
+      imageDataUri = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(values.image);
+      });
+    }
+
     try {
-      const response = await generateVideo(values);
+      const response = await generateVideo({ prompt: values.prompt, imageDataUri });
       setVideoUri(response.videoDataUri);
     } catch (error) {
       console.error("Failed to generate video:", error);
@@ -53,7 +87,7 @@ export default function CreateVideoPage() {
     <div className="flex flex-col w-full">
       <PageHeader
         title="Create a Video"
-        description="Generate a short video from a text prompt using AI."
+        description="Generate a short video from a text prompt and an optional image using AI."
       />
       <main className="flex-1 p-6 grid gap-8 md:grid-cols-12">
         <div className="md:col-span-4 lg:col-span-3">
@@ -65,6 +99,36 @@ export default function CreateVideoPage() {
             <CardContent>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="image"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel>Reference Image (Optional)</FormLabel>
+                        <FormControl>
+                          <>
+                            {imagePreview ? (
+                              <div className="relative group">
+                                <Image src={imagePreview} alt="Image preview" width={300} height={200} className="rounded-md object-cover aspect-video" />
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="icon"
+                                  className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={removeImage}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <Input type="file" accept="image/*" onChange={handleFileChange} ref={fileInputRef} className="pt-2 text-sm" />
+                            )}
+                          </>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="prompt"

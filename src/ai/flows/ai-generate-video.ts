@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Generates a video from a text prompt using Veo.
+ * @fileOverview Generates a video from a text prompt and an optional image using Veo.
  *
  * - generateVideo - A function that handles the video generation.
  * - GenerateVideoInput - The input type for the generateVideo function.
@@ -12,10 +12,15 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import type {MediaPart} from 'genkit';
-import {Readable} from 'stream';
 
 const GenerateVideoInputSchema = z.object({
   prompt: z.string().describe('The text prompt to generate the video from.'),
+  imageDataUri: z
+    .string()
+    .optional()
+    .describe(
+      "An optional image to use as a reference for the video, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
 });
 export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
@@ -65,9 +70,19 @@ const generateVideoFlow = ai.defineFlow(
     outputSchema: GenerateVideoOutputSchema,
   },
   async input => {
+    const promptPayload: (string | MediaPart)[] = [{text: input.prompt}];
+
+    if (input.imageDataUri) {
+      promptPayload.push({
+        media: {
+          url: input.imageDataUri,
+        },
+      });
+    }
+
     let {operation} = await ai.generate({
       model: googleAI.model('veo-2.0-generate-001'),
-      prompt: input.prompt,
+      prompt: promptPayload,
       config: {
         durationSeconds: 5,
         aspectRatio: '16:9',
@@ -95,8 +110,7 @@ const generateVideoFlow = ai.defineFlow(
     }
 
     const videoBase64 = await downloadVideo(videoPart);
-    const contentType =
-      videoPart.media?.contentType || 'video/mp4';
+    const contentType = videoPart.media?.contentType || 'video/mp4';
 
     return {
       videoDataUri: `data:${contentType};base64,${videoBase64}`,
