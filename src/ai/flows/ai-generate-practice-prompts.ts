@@ -8,7 +8,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GeneratePracticePromptsInputSchema = z.object({
@@ -46,7 +45,6 @@ const prompt = ai.definePrompt({
   name: 'generatePracticePromptsPrompt',
   input: {schema: GeneratePracticePromptsInputSchema},
   output: {schema: GeneratePracticePromptsOutputSchema},
-  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are an AI language learning assistant. Your task is to generate a list of practice prompts and exercises based on the topic provided by the user.
 
 Topic of interest: {{{interests}}}
