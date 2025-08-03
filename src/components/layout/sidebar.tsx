@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, BarChart2, MessageSquare, Users, Trophy, Video, Languages, LogOut } from 'lucide-react';
+import { BookOpen, BarChart2, MessageSquare, Users, Trophy, Video, Languages, LogOut, Clapperboard } from 'lucide-react';
 import { 
   Sidebar, 
   SidebarHeader, 
@@ -30,6 +30,7 @@ export function AppSidebar() {
         { href: '/find-partner', label: 'Find a Partner', icon: Users },
         { href: '/video-chat', label: 'Video Chat', icon: Video },
         { href: '/practice', label: 'Practice', icon: BookOpen },
+        { href: '/create-video', label: 'Create Video', icon: Clapperboard },
         { href: '/challenges', label: 'Challenges', icon: Trophy },
         { href: '/community', label: 'Community', icon: MessageSquare },
     ];

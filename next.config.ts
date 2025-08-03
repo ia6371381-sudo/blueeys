@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverActions: {
+    bodySizeLimit: '4.5mb',
+    // timeout for video generation
+    executionTimeout: 120,
+  }
 };
 
 export default nextConfig;
