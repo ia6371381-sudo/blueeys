@@ -1,0 +1,69 @@
+'use server';
+/**
+ * @fileOverview This file defines a Genkit flow for generating practice prompts and exercises tailored to a user's skill level and interests.
+ *
+ * - generatePracticePrompts - A function that generates practice prompts and exercises.
+ * - GeneratePracticePromptsInput - The input type for the generatePracticePrompts function.
+ * - GeneratePracticePromptsOutput - The return type for the generatePracticePrompts function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const GeneratePracticePromptsInputSchema = z.object({
+  skillLevel: z
+    .string()
+    .describe('The user\u0027s current skill level in the language.'),
+  interests: z
+    .string()
+    .describe('The user\u0027s interests, which can be used to tailor the prompts and exercises.'),
+  language: z.string().describe('The language the user is learning.'),
+});
+export type GeneratePracticePromptsInput = z.infer<
+  typeof GeneratePracticePromptsInputSchema
+>;
+
+const GeneratePracticePromptsOutputSchema = z.object({
+  prompts: z
+    .array(z.string())
+    .describe('A list of practice prompts tailored to the user.'),
+  exercises: z
+    .array(z.string())
+    .describe('A list of exercises tailored to the user.'),
+});
+export type GeneratePracticePromptsOutput = z.infer<
+  typeof GeneratePracticePromptsOutputSchema
+>;
+
+export async function generatePracticePrompts(
+  input: GeneratePracticePromptsInput
+): Promise<GeneratePracticePromptsOutput> {
+  return generatePracticePromptsFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'generatePracticePromptsPrompt',
+  input: {schema: GeneratePracticePromptsInputSchema},
+  output: {schema: GeneratePracticePromptsOutputSchema},
+  prompt: `You are an AI language learning assistant. Generate a list of practice prompts and exercises tailored to the user's skill level, interests, and chosen language.
+
+Skill Level: {{{skillLevel}}}
+Interests: {{{interests}}}
+Language: {{{language}}}
+
+Generate diverse prompts and exercises that are appropriate for the skill level and relevant to the interests.
+
+Output ONLY in JSON format.`,
+});
+
+const generatePracticePromptsFlow = ai.defineFlow(
+  {
+    name: 'generatePracticePromptsFlow',
+    inputSchema: GeneratePracticePromptsInputSchema,
+    outputSchema: GeneratePracticePromptsOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);

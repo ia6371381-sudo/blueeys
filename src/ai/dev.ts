@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/ai-language-partner-match.ts';
+import '@/ai/flows/ai-generate-practice-prompts.ts';
+import '@/ai/flows/ai-generate-video-transcript.ts';
