@@ -1,6 +1,6 @@
 "use client";
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { BookOpen, BarChart2, MessageSquare, Users, Trophy, Video, Languages, LogOut, Clapperboard } from 'lucide-react';
 import { 
   Sidebar, 
@@ -22,9 +22,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useAuth } from '@/hooks/use-auth';
+import { auth } from '@/lib/firebase/client';
+import { signOut } from 'firebase/auth';
 
 export function AppSidebar() {
     const pathname = usePathname();
+    const router = useRouter();
+    const { user } = useAuth();
+
+    const handleLogout = async () => {
+        await signOut(auth);
+        router.push('/login');
+    };
+
     const navItems = [
         { href: '/', label: 'Dashboard', icon: BarChart2 },
         { href: '/find-partner', label: 'Find a Partner', icon: Users },
@@ -34,6 +45,8 @@ export function AppSidebar() {
         { href: '/challenges', label: 'Challenges', icon: Trophy },
         { href: '/community', label: 'Community', icon: MessageSquare },
     ];
+
+    if (!user) return null;
 
     return (
         <Sidebar>
@@ -65,21 +78,21 @@ export function AppSidebar() {
                          <div className={cn("flex items-center gap-3 cursor-pointer w-full")}>
                             <Avatar className="h-10 w-10">
                                 <AvatarImage src="https://placehold.co/100x100.png" alt="User Avatar" data-ai-hint="user avatar" />
-                                <AvatarFallback>U</AvatarFallback>
+                                <AvatarFallback>{user?.email?.charAt(0).toUpperCase()}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col group-data-[collapsible=icon]:hidden text-left">
-                                <span className="font-semibold text-sm">User Name</span>
-                                <span className="text-xs text-muted-foreground">user@email.com</span>
+                                <span className="font-semibold text-sm">User</span>
+                                <span className="text-xs text-muted-foreground">{user?.email}</span>
                             </div>
                         </div>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-56 mb-2" side="top" align="start">
                         <DropdownMenuLabel>My Account</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>Profile</DropdownMenuItem>
-                        <DropdownMenuItem>Settings</DropdownMenuItem>
+                        <DropdownMenuItem disabled>Profile</DropdownMenuItem>
+                        <DropdownMenuItem disabled>Settings</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleLogout}>
                              <LogOut className="mr-2 h-4 w-4" />
                             <span>Log out</span>
                         </DropdownMenuItem>

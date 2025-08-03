@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Languages, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase/client';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -19,16 +21,18 @@ export default function LoginPage() {
     const handleAuthAction = async (action: 'login' | 'signup') => {
         setIsLoading(true);
         setError(null);
-        // Here you would typically call your Firebase authentication functions
-        // For this example, we'll just simulate a successful action
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        
-        // On success:
-        router.push('/');
-
-        // On error:
-        // setError("This is an example error message.");
-        // setIsLoading(false);
+        try {
+            if (action === 'login') {
+                await signInWithEmailAndPassword(auth, email, password);
+            } else {
+                await createUserWithEmailAndPassword(auth, email, password);
+            }
+            router.push('/');
+        } catch (err: any) {
+            setError(err.message);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
 
@@ -77,7 +81,7 @@ export default function LoginPage() {
                             <Button 
                                 type="button" 
                                 className="w-full" 
-                                disabled={isLoading} 
+                                disabled={isLoading || !email || !password} 
                                 onClick={() => handleAuthAction('login')}
                             >
                                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -87,7 +91,7 @@ export default function LoginPage() {
                                 type="button" 
                                 variant="outline" 
                                 className="w-full" 
-                                disabled={isLoading}
+                                disabled={isLoading || !email || !password}
                                 onClick={() => handleAuthAction('signup')}
                             >
                                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
