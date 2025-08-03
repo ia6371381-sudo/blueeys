@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateVideoTranscriptInputSchema = z.object({
@@ -33,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'generateVideoTranscriptPrompt',
   input: {schema: GenerateVideoTranscriptInputSchema},
   output: {schema: GenerateVideoTranscriptOutputSchema},
-  model: 'googleai/gemini-2.0-flash',
+  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are an AI that transcribes video conversations and identifies key topics and new words encountered during the conversation.
 
   Analyze the following video and provide a transcript that includes:

@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const LanguagePartnerMatchInputSchema = z.object({
@@ -42,7 +43,7 @@ const prompt = ai.definePrompt({
   name: 'languagePartnerMatchPrompt',
   input: {schema: LanguagePartnerMatchInputSchema},
   output: {schema: LanguagePartnerMatchOutputSchema},
-  model: 'googleai/gemini-2.0-flash',
+  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are an expert in language learning and finding compatible language partners.
 
   Given the following information about a user, suggest potential language partners:
