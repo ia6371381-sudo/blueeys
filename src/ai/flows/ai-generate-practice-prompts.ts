@@ -13,10 +13,10 @@ import {z} from 'genkit';
 const GeneratePracticePromptsInputSchema = z.object({
   skillLevel: z
     .string()
-    .describe('The user\u0027s current skill level in the language.'),
+    .describe('The user\'s current skill level in the language.'),
   interests: z
     .string()
-    .describe('The user\u0027s interests, which can be used to tailor the prompts and exercises.'),
+    .describe('The user\'s interests, which can be used to tailor the prompts and exercises.'),
   language: z.string().describe('The language the user is learning.'),
 });
 export type GeneratePracticePromptsInput = z.infer<
@@ -45,6 +45,7 @@ const prompt = ai.definePrompt({
   name: 'generatePracticePromptsPrompt',
   input: {schema: GeneratePracticePromptsInputSchema},
   output: {schema: GeneratePracticePromptsOutputSchema},
+  model: 'googleai/gemini-2.0-flash',
   prompt: `You are an AI language learning assistant. Your task is to generate a list of practice prompts and exercises based on the topic provided by the user.
 
 Topic of interest: {{{interests}}}

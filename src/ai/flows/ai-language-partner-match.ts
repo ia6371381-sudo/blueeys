@@ -42,6 +42,7 @@ const prompt = ai.definePrompt({
   name: 'languagePartnerMatchPrompt',
   input: {schema: LanguagePartnerMatchInputSchema},
   output: {schema: LanguagePartnerMatchOutputSchema},
+  model: 'googleai/gemini-2.0-flash',
   prompt: `You are an expert in language learning and finding compatible language partners.
 
   Given the following information about a user, suggest potential language partners:

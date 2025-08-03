@@ -33,12 +33,13 @@ const prompt = ai.definePrompt({
   name: 'generateVideoTranscriptPrompt',
   input: {schema: GenerateVideoTranscriptInputSchema},
   output: {schema: GenerateVideoTranscriptOutputSchema},
+  model: 'googleai/gemini-2.0-flash',
   prompt: `You are an AI that transcribes video conversations and identifies key topics and new words encountered during the conversation.
 
   Analyze the following video and provide a transcript that includes:
   - The full conversation transcript.
   - Identification of the main topics discussed.
-  - A list of new or unfamiliar words used, along with their definitions or explanations in the context of the conversation.
+  - A list of new or unfamiliar words used, with their definitions or explanations in the context of the conversation.
 
   Video: {{media url=videoDataUri}}
   `,
