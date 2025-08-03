@@ -13,10 +13,10 @@ import {z} from 'genkit';
 const GeneratePracticePromptsInputSchema = z.object({
   skillLevel: z
     .string()
-    .describe('The user\'s current skill level in the language.'),
+    .describe("The user's current skill level in the language."),
   interests: z
     .string()
-    .describe('The user\'s interests, which can be used to tailor the prompts and exercises.'),
+    .describe("The user's interests, which can be used to tailor the prompts and exercises."),
   language: z.string().describe('The language the user is learning.'),
 });
 export type GeneratePracticePromptsInput = z.infer<
@@ -61,6 +61,9 @@ const generatePracticePromptsFlow = ai.defineFlow(
     name: 'generatePracticePromptsFlow',
     inputSchema: GeneratePracticePromptsInputSchema,
     outputSchema: GeneratePracticePromptsOutputSchema,
+    cache: {
+      ttl: 3600, // Cache for 1 hour
+    },
   },
   async input => {
     const {output} = await prompt(input);

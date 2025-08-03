@@ -80,6 +80,9 @@ const languagePartnerMatchFlow = ai.defineFlow(
     name: 'languagePartnerMatchFlow',
     inputSchema: LanguagePartnerMatchInputSchema,
     outputSchema: LanguagePartnerMatchOutputSchema,
+    cache: {
+      ttl: 3600, // Cache for 1 hour
+    },
   },
   async input => {
     // Combine user's info into a single string for embedding
