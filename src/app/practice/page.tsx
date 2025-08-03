@@ -4,7 +4,7 @@ import * as React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Sparkles, BookCopy, MessageSquareQuote } from "lucide-react";
+import { Loader2, Sparkles, BookCopy, MessageSquareQuote, Volume2, Play } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generatePracticePrompts, GeneratePracticePromptsOutput } from "@/ai/flows/ai-generate-practice-prompts";
+import { textToSpeech } from "@/ai/flows/ai-text-to-speech";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   language: z.string().min(1, "Please select a language."),
@@ -25,6 +27,8 @@ const formSchema = z.object({
 export default function PracticePage() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [results, setResults] = React.useState<GeneratePracticePromptsOutput | null>(null);
+  const [audioStates, setAudioStates] = React.useState<Record<string, {loading: boolean, audio?: HTMLAudioElement}>>({});
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,10 +47,40 @@ export default function PracticePage() {
       setResults(response);
     } catch (error) {
       console.error("Failed to generate prompts:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to generate practice materials. Please try again.",
+      });
     } finally {
       setIsLoading(false);
     }
   }
+
+  const handlePlayAudio = async (text: string, index: number) => {
+    const key = `prompt-${index}`;
+    // Stop any currently playing audio
+    Object.values(audioStates).forEach(state => state.audio?.pause());
+
+    setAudioStates(prev => ({...prev, [key]: { loading: true }}));
+    try {
+        const { media } = await textToSpeech(text);
+        const audio = new Audio(media);
+        setAudioStates(prev => ({...prev, [key]: { loading: false, audio }}));
+        audio.play();
+        audio.onended = () => {
+             setAudioStates(prev => ({...prev, [key]: { loading: false, audio: undefined }}));
+        }
+    } catch (error) {
+        console.error("Failed to play audio:", error);
+        setAudioStates(prev => ({...prev, [key]: { loading: false }}));
+        toast({
+          variant: "destructive",
+          title: "Audio Error",
+          description: "Could not play the audio for this prompt.",
+        });
+    }
+  };
   
   return (
     <div className="flex flex-col w-full">
@@ -134,18 +168,34 @@ export default function PracticePage() {
                      <Card>
                         <CardHeader>
                            <CardTitle className="flex items-center gap-2"><MessageSquareQuote /> Conversation Prompts</CardTitle>
-                           <CardDescription>Use these topics to start a conversation with your partner.</CardDescription>
+                           <CardDescription>Use these topics to start a conversation with your partner. Click the speaker to hear the prompt.</CardDescription>
                         </CardHeader>
                         <CardContent>
                              <Accordion type="single" collapsible className="w-full">
-                                {results.prompts.map((prompt, index) => (
-                                    <AccordionItem value={`item-${index}`} key={index}>
-                                        <AccordionTrigger>Prompt {index + 1}</AccordionTrigger>
-                                        <AccordionContent className="text-base">
-                                            {prompt}
-                                        </AccordionContent>
-                                    </AccordionItem>
-                                ))}
+                                {results.prompts.map((prompt, index) => {
+                                    const key = `prompt-${index}`;
+                                    const state = audioStates[key] || { loading: false };
+                                    return (
+                                        <AccordionItem value={`item-${index}`} key={index}>
+                                            <div className="flex items-center w-full">
+                                                <AccordionTrigger className="flex-1">Prompt {index + 1}</AccordionTrigger>
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="icon" 
+                                                    onClick={() => handlePlayAudio(prompt, index)} 
+                                                    disabled={state.loading}
+                                                    className="ml-2"
+                                                >
+                                                    {state.loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+                                                    <span className="sr-only">Listen to prompt</span>
+                                                </Button>
+                                            </div>
+                                            <AccordionContent className="text-base">
+                                                {prompt}
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    )
+                                })}
                             </Accordion>
                         </CardContent>
                     </Card>
